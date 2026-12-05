@@ -55,6 +55,9 @@ jobs:
         with:
           go-version: stable
 
+      - name: Set up go.work
+        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@7668cf11fc8d478a9a91d4039cdf9d26f98981d8 # v1.5.0
+
       - name: Run integration tests
         working-directory: internal/testintegration
         env:
