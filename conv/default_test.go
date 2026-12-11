@@ -11,6 +11,13 @@ import (
 	"github.com/go-openapi/strfmt"
 )
 
+func TestBinaryValue(t *testing.T) {
+	assert.Equal(t, strfmt.Binary(nil), BinaryValue(nil))
+	binary := strfmt.Binary("\xff\x00a")
+	assert.Equal(t, binary, BinaryValue(&binary))
+	assert.Equal(t, binary, *Binary(binary))
+}
+
 func TestBase64Value(t *testing.T) {
 	assert.Equal(t, strfmt.Base64(nil), Base64Value(nil))
 	base64 := strfmt.Base64([]byte{4, 2})

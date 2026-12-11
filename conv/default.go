@@ -22,6 +22,23 @@ func Base64Value(v *strfmt.Base64) strfmt.Base64 {
 	return *v
 }
 
+// Binary returns a pointer to the [strfmt.Binary] value passed in.
+//
+//go:fix inline
+func Binary(v strfmt.Binary) *strfmt.Binary {
+	return new(v)
+}
+
+// BinaryValue returns the value of the [strfmt.Binary] pointer passed in or
+// the default value if the pointer is nil.
+func BinaryValue(v *strfmt.Binary) strfmt.Binary {
+	if v == nil {
+		return nil
+	}
+
+	return *v
+}
+
 // URI returns a pointer to the [strfmt.URI] value passed in.
 func URI(v strfmt.URI) *strfmt.URI {
 	return &v
