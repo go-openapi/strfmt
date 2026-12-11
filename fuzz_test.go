@@ -88,7 +88,7 @@ func fuzzBuckets() map[string][]string {
 		"network":  {"uri", "email", "hostname", "ipv4", "ipv6", "cidr", "mac"},
 		"numeric":  {"isbn", "isbn10", "isbn13", "creditcard", "ssn"},
 		"temporal": {"date", "datetime", "durationiso8601", "durationhuman"},
-		"misc":     {"bsonobjectid", "hexcolor", "rgbcolor", "password", "byte", "ulid", "currency", "country"},
+		"misc":     {"bsonobjectid", "hexcolor", "rgbcolor", "password", "byte", "ulid", "currency", "country", "binary"},
 	}
 }
 
@@ -410,6 +410,14 @@ var fuzzFormatCorpus = map[string][]string{
 		"super secret stuff here",
 		"",
 		"éàü",
+	},
+	"binary": {
+		"",
+		"hello",
+		"aGVsbG8=",         // base64 text: kept as is, never decoded
+		"\xff\x00a",        // not valid UTF-8, with a NUL
+		"%2F%FF",           // percent-encoding: kept as is (the transport decodes it)
+		"h\u00e9llo \"x\"", // valid UTF-8 with a quote
 	},
 	"byte": {
 		"aGVsbG8=",             // "hello", std/url compatible
