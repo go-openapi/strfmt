@@ -6,8 +6,10 @@ package conv
 import "github.com/go-openapi/strfmt"
 
 // DateTime returns a pointer to of the [strfmt.DateTime] value passed in.
+//
+//go:fix inline
 func DateTime(v strfmt.DateTime) *strfmt.DateTime {
-	return &v
+	return new(v)
 }
 
 // DateTimeValue returns the value of the [strfmt.DateTime] pointer passed in or

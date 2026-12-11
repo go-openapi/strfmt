@@ -6,8 +6,10 @@ package conv
 import "github.com/go-openapi/strfmt"
 
 // Duration returns a pointer to of the [strfmt.Duration] value passed in.
+//
+//go:fix inline
 func Duration(v strfmt.Duration) *strfmt.Duration {
-	return &v
+	return new(v)
 }
 
 // DurationValue returns the value of the [strfmt.Duration] pointer passed in or

@@ -140,7 +140,7 @@ func ExampleDurationISO8601_registry() {
 
 // The conv sub-package provides the usual value/pointer helpers for the strict alias.
 func ExampleDurationISO8601Value() {
-	p := conv.DurationISO8601(strfmt.DurationISO8601(time.Hour))
+	p := new(strfmt.DurationISO8601(time.Hour))
 	fmt.Println(time.Duration(conv.DurationISO8601Value(p)))
 
 	// A nil pointer decodes to the zero duration.

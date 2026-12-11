@@ -6,8 +6,10 @@ package conv
 import "github.com/go-openapi/strfmt"
 
 // Date returns a pointer to of the [strfmt.Date] value passed in.
+//
+//go:fix inline
 func Date(v strfmt.Date) *strfmt.Date {
-	return &v
+	return new(v)
 }
 
 // DateValue returns the value of the [strfmt.Date] pointer passed in or

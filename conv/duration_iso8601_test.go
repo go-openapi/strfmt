@@ -13,7 +13,9 @@ import (
 
 func TestDurationISO8601Value(t *testing.T) {
 	assert.EqualT(t, strfmt.DurationISO8601(0), DurationISO8601Value(nil))
-	duration := strfmt.DurationISO8601(42)
+
+	const expected = 42
+	duration := strfmt.DurationISO8601(expected)
 	assert.EqualT(t, duration, DurationISO8601Value(&duration))
-	assert.EqualT(t, duration, *DurationISO8601(duration))
+	assert.EqualValues(t, &duration, new(strfmt.Duration(expected)))
 }

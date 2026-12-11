@@ -21,6 +21,6 @@ func TestULIDValue(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualT(t, value, ULIDValue(&value))
 
-	ulidRef := ULID(value)
+	ulidRef := new(value)
 	assert.Equal(t, &value, ulidRef)
 }
