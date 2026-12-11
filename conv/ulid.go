@@ -6,8 +6,10 @@ package conv
 import "github.com/go-openapi/strfmt"
 
 // ULID returns a pointer to of the [strfmt.ULID] value passed in.
+//
+//go:fix inline
 func ULID(v strfmt.ULID) *strfmt.ULID {
-	return &v
+	return new(v)
 }
 
 // ULIDValue returns the value of the [strfmt.ULID] pointer passed in or

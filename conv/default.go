@@ -8,8 +8,10 @@ import (
 )
 
 // Base64 returns a pointer to the [strfmt.Base64] value passed in.
+//
+//go:fix inline
 func Base64(v strfmt.Base64) *strfmt.Base64 {
-	return &v
+	return new(v)
 }
 
 // Base64Value returns the value of the [strfmt.Base64] pointer passed in or
@@ -40,8 +42,10 @@ func BinaryValue(v *strfmt.Binary) strfmt.Binary {
 }
 
 // URI returns a pointer to the [strfmt.URI] value passed in.
+//
+//go:fix inline
 func URI(v strfmt.URI) *strfmt.URI {
-	return &v
+	return new(v)
 }
 
 // URIValue returns the value of the [strfmt.URI] pointer passed in or
@@ -55,8 +59,10 @@ func URIValue(v *strfmt.URI) strfmt.URI {
 }
 
 // Email returns a pointer to the [strfmt.Email] value passed in.
+//
+//go:fix inline
 func Email(v strfmt.Email) *strfmt.Email {
-	return &v
+	return new(v)
 }
 
 // EmailValue returns the value of the [strfmt.Email] pointer passed in or
@@ -70,8 +76,10 @@ func EmailValue(v *strfmt.Email) strfmt.Email {
 }
 
 // Hostname returns a pointer to the [strfmt.Hostname] value passed in.
+//
+//go:fix inline
 func Hostname(v strfmt.Hostname) *strfmt.Hostname {
-	return &v
+	return new(v)
 }
 
 // HostnameValue returns the value of the [strfmt.Hostname] pointer passed in or
@@ -85,8 +93,10 @@ func HostnameValue(v *strfmt.Hostname) strfmt.Hostname {
 }
 
 // IPv4 returns a pointer to the [strfmt.IPv4] value passed in.
+//
+//go:fix inline
 func IPv4(v strfmt.IPv4) *strfmt.IPv4 {
-	return &v
+	return new(v)
 }
 
 // IPv4Value returns the value of the [strfmt.IPv4] pointer passed in or
@@ -100,8 +110,10 @@ func IPv4Value(v *strfmt.IPv4) strfmt.IPv4 {
 }
 
 // IPv6 returns a pointer to the [strfmt.IPv6] value passed in.
+//
+//go:fix inline
 func IPv6(v strfmt.IPv6) *strfmt.IPv6 {
-	return &v
+	return new(v)
 }
 
 // IPv6Value returns the value of the [strfmt.IPv6] pointer passed in or
@@ -115,8 +127,10 @@ func IPv6Value(v *strfmt.IPv6) strfmt.IPv6 {
 }
 
 // CIDR returns a pointer to the [strfmt.CIDR] value passed in.
+//
+//go:fix inline
 func CIDR(v strfmt.CIDR) *strfmt.CIDR {
-	return &v
+	return new(v)
 }
 
 // CIDRValue returns the value of the [strfmt.CIDR] pointer passed in or
@@ -130,8 +144,10 @@ func CIDRValue(v *strfmt.CIDR) strfmt.CIDR {
 }
 
 // MAC returns a pointer to the [strfmt.MAC] value passed in.
+//
+//go:fix inline
 func MAC(v strfmt.MAC) *strfmt.MAC {
-	return &v
+	return new(v)
 }
 
 // MACValue returns the value of the [strfmt.MAC] pointer passed in or
@@ -145,8 +161,10 @@ func MACValue(v *strfmt.MAC) strfmt.MAC {
 }
 
 // UUID returns a pointer to the [strfmt.UUID] value passed in.
+//
+//go:fix inline
 func UUID(v strfmt.UUID) *strfmt.UUID {
-	return &v
+	return new(v)
 }
 
 // UUIDValue returns the value of the [strfmt.UUID] pointer passed in or
@@ -160,8 +178,10 @@ func UUIDValue(v *strfmt.UUID) strfmt.UUID {
 }
 
 // UUID3 returns a pointer to the [strfmt.UUID3] value passed in.
+//
+//go:fix inline
 func UUID3(v strfmt.UUID3) *strfmt.UUID3 {
-	return &v
+	return new(v)
 }
 
 // UUID3Value returns the value of the [strfmt.UUID3] pointer passed in or
@@ -175,8 +195,10 @@ func UUID3Value(v *strfmt.UUID3) strfmt.UUID3 {
 }
 
 // UUID4 returns a pointer to the [strfmt.UUID4] value passed in.
+//
+//go:fix inline
 func UUID4(v strfmt.UUID4) *strfmt.UUID4 {
-	return &v
+	return new(v)
 }
 
 // UUID4Value returns the value of the [strfmt.UUID4] pointer passed in or
@@ -190,8 +212,10 @@ func UUID4Value(v *strfmt.UUID4) strfmt.UUID4 {
 }
 
 // UUID5 returns a pointer to the [strfmt.UUID5] value passed in.
+//
+//go:fix inline
 func UUID5(v strfmt.UUID5) *strfmt.UUID5 {
-	return &v
+	return new(v)
 }
 
 // UUID5Value returns the value of the [strfmt.UUID5] pointer passed in or
@@ -205,8 +229,10 @@ func UUID5Value(v *strfmt.UUID5) strfmt.UUID5 {
 }
 
 // UUID7 returns a pointer to the [strfmt.UUID7] value passed in.
+//
+//go:fix inline
 func UUID7(v strfmt.UUID7) *strfmt.UUID7 {
-	return &v
+	return new(v)
 }
 
 // UUID7Value returns the value of the [strfmt.UUID7] pointer passed in or
@@ -220,8 +246,10 @@ func UUID7Value(v *strfmt.UUID7) strfmt.UUID7 {
 }
 
 // ISBN returns a pointer to the [strfmt.ISBN] value passed in.
+//
+//go:fix inline
 func ISBN(v strfmt.ISBN) *strfmt.ISBN {
-	return &v
+	return new(v)
 }
 
 // ISBNValue returns the value of the [strfmt.ISBN] pointer passed in or
@@ -235,8 +263,10 @@ func ISBNValue(v *strfmt.ISBN) strfmt.ISBN {
 }
 
 // ISBN10 returns a pointer to the [strfmt.ISBN10] value passed in.
+//
+//go:fix inline
 func ISBN10(v strfmt.ISBN10) *strfmt.ISBN10 {
-	return &v
+	return new(v)
 }
 
 // ISBN10Value returns the value of the [strfmt.ISBN10] pointer passed in or
@@ -250,8 +280,10 @@ func ISBN10Value(v *strfmt.ISBN10) strfmt.ISBN10 {
 }
 
 // ISBN13 returns a pointer to the [strfmt.ISBN13] value passed in.
+//
+//go:fix inline
 func ISBN13(v strfmt.ISBN13) *strfmt.ISBN13 {
-	return &v
+	return new(v)
 }
 
 // ISBN13Value returns the value of the [strfmt.ISBN13] pointer passed in or
@@ -265,8 +297,10 @@ func ISBN13Value(v *strfmt.ISBN13) strfmt.ISBN13 {
 }
 
 // CreditCard returns a pointer to the [strfmt.CreditCard] value passed in.
+//
+//go:fix inline
 func CreditCard(v strfmt.CreditCard) *strfmt.CreditCard {
-	return &v
+	return new(v)
 }
 
 // CreditCardValue returns the value of the [strfmt.CreditCard] pointer passed in or
@@ -280,8 +314,10 @@ func CreditCardValue(v *strfmt.CreditCard) strfmt.CreditCard {
 }
 
 // SSN returns a pointer to the [strfmt.SSN] value passed in.
+//
+//go:fix inline
 func SSN(v strfmt.SSN) *strfmt.SSN {
-	return &v
+	return new(v)
 }
 
 // SSNValue returns the value of the [strfmt.SSN] pointer passed in or
@@ -295,8 +331,10 @@ func SSNValue(v *strfmt.SSN) strfmt.SSN {
 }
 
 // HexColor returns a pointer to the [strfmt.HexColor] value passed in.
+//
+//go:fix inline
 func HexColor(v strfmt.HexColor) *strfmt.HexColor {
-	return &v
+	return new(v)
 }
 
 // HexColorValue returns the value of the [strfmt.HexColor] pointer passed in or
@@ -310,8 +348,10 @@ func HexColorValue(v *strfmt.HexColor) strfmt.HexColor {
 }
 
 // RGBColor returns a pointer to the [strfmt.RGBColor] value passed in.
+//
+//go:fix inline
 func RGBColor(v strfmt.RGBColor) *strfmt.RGBColor {
-	return &v
+	return new(v)
 }
 
 // RGBColorValue returns the value of the [strfmt.RGBColor] pointer passed in or
@@ -325,8 +365,10 @@ func RGBColorValue(v *strfmt.RGBColor) strfmt.RGBColor {
 }
 
 // Password returns a pointer to the [strfmt.Password] value passed in.
+//
+//go:fix inline
 func Password(v strfmt.Password) *strfmt.Password {
-	return &v
+	return new(v)
 }
 
 // PasswordValue returns the value of the [strfmt.Password] pointer passed in or
@@ -340,8 +382,10 @@ func PasswordValue(v *strfmt.Password) strfmt.Password {
 }
 
 // Currency returns a pointer to the [strfmt.Currency] value passed in.
+//
+//go:fix inline
 func Currency(v strfmt.Currency) *strfmt.Currency {
-	return &v
+	return new(v)
 }
 
 // CurrencyValue returns the value of the [strfmt.Currency] pointer passed in or
@@ -355,8 +399,10 @@ func CurrencyValue(v *strfmt.Currency) strfmt.Currency {
 }
 
 // Country returns a pointer to the [strfmt.Country] value passed in.
+//
+//go:fix inline
 func Country(v strfmt.Country) *strfmt.Country {
-	return &v
+	return new(v)
 }
 
 // CountryValue returns the value of the [strfmt.Country] pointer passed in or
