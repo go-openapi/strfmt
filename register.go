@@ -65,7 +65,7 @@ func init() { //nolint:gochecknoinits // registers all default string formats in
 	def.Add("binary", new(Binary(nil)), func(_ string) bool { return true }) // any sequence of octets
 	def.Add("password", new(Password("")), func(_ string) bool { return true })
 	def.Add("date", new(Date{}), IsDate)
-	def.Add("datetime", new(DateTime{}), IsDateTime)
+	def.Add("date-time", new(DateTime{}), IsDateTime)
 	def.Add("duration", new(Duration(0)), IsDuration)
 	def.Add("duration-human", new(Duration(0)), IsDuration)
 	def.Add("duration-iso8601", new(DurationISO8601(0)), IsDurationISO8601)
