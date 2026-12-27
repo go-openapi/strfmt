@@ -305,17 +305,15 @@ func isValidIPv4(parts []string) bool {
 
 	// now check the digits: the last digit may encompass several parts of the address
 	lastDigit := digits[len(digits)-1]
-	if lastDigit > uint64(1)<<uint64(8*(maxPartsInIPv4+1-len(digits))) { //nolint:gosec,mnd // 256^(5 - len(digits)) - safe conversion
+	if lastDigit >= uint64(1)<<uint64(8*(maxPartsInIPv4+1-len(digits))) { //nolint:gosec,mnd // 256^(5 - len(digits)) - safe conversion
 		return false
 	}
 
-	if len(digits) > 1 {
-		const maxUint8 = uint64(^uint8(0))
+	const maxUint8 = uint64(^uint8(0))
 
-		for i := range len(digits) - 2 {
-			if digits[i] > maxUint8 {
-				return false
-			}
+	for i := range len(digits) - 1 {
+		if digits[i] > maxUint8 {
+			return false
 		}
 	}
 

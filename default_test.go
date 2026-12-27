@@ -128,6 +128,13 @@ func invalidHostnames() []string {
 		"1.2.3.09",               // leading 0, not an octal value
 		"09.2.3.4",               // leading 0, not an octal value
 		"0x100.2.3.4",            // out of range IP v4
+		"1.2.0x100.4",            // out of range IP v4: third part exceeds 255
+		"1.0x100.4",              // out of range IP v4: second part exceeds 255
+		"0x100.4",                // out of range IP v4: first part exceeds 255
+		"1.2.3.0x100",            // out of range IP v4: last part is 256
+		"1.2.3.0400",             // out of range IP v4: last part is 256 in octal
+		"1.2.0x10000",            // out of range IP v4: last part exceeds two bytes
+		"1.0x1000000",            // out of range IP v4: last part exceeds three bytes
 		"192.0xffA80001",         // out of range IP v4
 		"0x0a.2.0x0000000000f.3", // number part is too long
 		"foo.2.3.4",              // expected an IP v4
@@ -200,6 +207,9 @@ func validHostnames() []string {
 		"[2001:0db8:85a3:0000:0000:8a2e:0370:7334]", // is a valid IP v6 address
 		"192.168.219.a1",     // looks like an invalid ip v4, but is actually a valid domain
 		"192.0x00A80001",     // mixed decimal / hex IP v4
+		"1.2.3.0xff",         // last part at the upper bound
+		"1.2.0xffff",         // last part spans the final two bytes
+		"1.0xffffff",         // last part spans the final three bytes
 		"0300.0250.0340.001", // octal IP v4
 		"1.2.3.00",           // leading 0, valid octal value
 	}
