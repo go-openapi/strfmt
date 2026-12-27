@@ -40,6 +40,10 @@ func init() { //nolint:gochecknoinits // registers all default string formats in
 	//   - bsonobjectid, with the aliases objectid and ObjectId
 	//   - currency, country
 	//   - binary
+	//
+	// and the number formats:
+	//   - bigint (integer)
+	//   - bigfloat (number)
 	def := &defaultFormats{normalizeName: DefaultNameNormalizer}
 
 	def.Add("uri", new(URI("")), isRequestURI)
@@ -75,6 +79,15 @@ func init() { //nolint:gochecknoinits // registers all default string formats in
 	def.Add("ulid", new(ULID{}), IsULID)
 	def.Add("currency", new(Currency{}), IsCurrency)
 	def.Add("country", new(Country{}), IsCountry)
+
+	for _, err := range []error{
+		def.AddNumber(swaggerInteger, "bigint", new(BigInt), IsBigInt),
+		def.AddNumber(swaggerNumber, "bigfloat", new(BigFloat), IsBigFloat),
+	} {
+		if err != nil {
+			panic(err) // a defect of this package
+		}
+	}
 
 	JSONSchema2020Registry = NewSeededFormats(def.data, JSONSchema2020Normalizer)
 

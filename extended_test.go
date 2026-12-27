@@ -138,6 +138,9 @@ func TestGoFormatDefaults(t *testing.T) {
 	defaults, ok := Default.(*defaultFormats)
 	require.TrueT(t, ok)
 	for _, known := range defaults.data {
+		if known.SwaggerType != swaggerString {
+			continue // see TestBigNumbers_Registry
+		}
 		if known.Name == "testformat" { // registered by another test
 			continue
 		}
