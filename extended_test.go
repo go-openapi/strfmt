@@ -98,6 +98,8 @@ func TestGoFormatDefaults(t *testing.T) {
 		"date-time":        opaque("DateTime", "DateTime{}"),
 		"datetime":         opaque("DateTime", "DateTime{}"),
 		"bsonobjectid":     opaque("ObjectId", "ObjectId{}"),
+		"objectid":         opaque("ObjectId", "ObjectId{}"),
+		"ObjectId":         opaque("ObjectId", "ObjectId{}"),
 		"ulid":             opaque("ULID", "ULID{}"),
 		"currency":         opaque("Currency", "Currency{}"),
 		"country":          opaque("Country", "Country{}"),
@@ -136,6 +138,9 @@ func TestGoFormatDefaults(t *testing.T) {
 	defaults, ok := Default.(*defaultFormats)
 	require.TrueT(t, ok)
 	for _, known := range defaults.data {
+		if known.SwaggerType != swaggerString {
+			continue // see TestBigNumbers_Registry
+		}
 		if known.Name == "testformat" { // registered by another test
 			continue
 		}
@@ -179,6 +184,7 @@ func TestSchemaInfo(t *testing.T) {
 		{reflect.TypeFor[UUID](), "uuid"},
 		{reflect.TypeFor[Duration](), "duration"},
 		{reflect.TypeFor[DurationISO8601](), "duration-iso8601"},
+		{reflect.TypeFor[ObjectId](), "bsonobjectid"}, // not one of its aliases
 	} {
 		t.Run(tc.goType.String(), func(t *testing.T) {
 			swaggerType, format, ok := registry.SchemaInfo(tc.goType)
@@ -219,6 +225,28 @@ func TestSchemaInfoRoundTrip(t *testing.T) {
 	}
 }
 
+// Factor has an IsMultipleOf method that takes a pointer.
+type Factor struct{ Decimal }
+
+func (f *Factor) IsMultipleOf(*Factor) bool { return true }
+
+func TestDivisibility(t *testing.T) {
+	for _, tc := range []struct {
+		goType reflect.Type
+		want   Divisibility
+	}{
+		{reflect.TypeFor[BigInt](), MultipleOfMethod},
+		{reflect.TypeFor[BigFloat](), MultipleOfMethod},
+		{reflect.TypeFor[Factor](), MultipleOfMethodPointer},
+		{reflect.TypeFor[IntDuration](), MultipleOfNative},
+		{reflect.TypeFor[Decimal](), MultipleOfNone},
+		{reflect.TypeFor[big.Int](), MultipleOfNone},
+	} {
+		assert.EqualTf(t, tc.want, divisibilityOf(swaggerNumber, tc.goType), "%v", tc.goType)
+		assert.EqualT(t, MultipleOfNone, divisibilityOf(swaggerString, tc.goType))
+	}
+}
+
 func TestAddNumber(t *testing.T) {
 	registry := newExtended(t)
 	require.NoError(t, registry.AddNumber(swaggerInteger, "int-duration", new(IntDuration), anyNumber))
@@ -229,7 +257,7 @@ func TestAddNumber(t *testing.T) {
 		for _, want := range []GoFormat{
 			{
 				Format: "int-duration", SwaggerType: swaggerInteger, GoType: "IntDuration", PkgPath: strfmtPkg, PkgName: "strfmt",
-				Underlying: UnderlyingInteger, Zero: "IntDuration(0)", Ordered: OrderedNative, Registered: true,
+				Underlying: UnderlyingInteger, Zero: "IntDuration(0)", Ordered: OrderedNative, MultipleOf: MultipleOfNative, Registered: true,
 			},
 			{
 				Format: "decimal", SwaggerType: swaggerNumber, GoType: "Decimal", PkgPath: strfmtPkg, PkgName: "strfmt",

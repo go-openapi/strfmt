@@ -37,9 +37,13 @@ func init() { //nolint:gochecknoinits // registers all default string formats in
 	//   - ulid
 	//   - date, date-time
 	//   - duration, duration-human, duration-iso8601
-	//   - objectid
+	//   - bsonobjectid, with the aliases objectid and ObjectId
 	//   - currency, country
 	//   - binary
+	//
+	// and the number formats:
+	//   - bigint (integer)
+	//   - bigfloat (number)
 	def := &defaultFormats{normalizeName: DefaultNameNormalizer}
 
 	def.Add("uri", new(URI("")), isRequestURI)
@@ -70,9 +74,20 @@ func init() { //nolint:gochecknoinits // registers all default string formats in
 	def.Add("duration-human", new(Duration(0)), IsDuration)
 	def.Add("duration-iso8601", new(DurationISO8601(0)), IsDurationISO8601)
 	def.Add("bsonobjectid", new(ObjectId), IsBSONObjectID)
+	def.Add("objectid", new(ObjectId), IsBSONObjectID)
+	def.Add("ObjectId", new(ObjectId), IsBSONObjectID) // names are case-sensitive
 	def.Add("ulid", new(ULID{}), IsULID)
 	def.Add("currency", new(Currency{}), IsCurrency)
 	def.Add("country", new(Country{}), IsCountry)
+
+	for _, err := range []error{
+		def.AddNumber(swaggerInteger, "bigint", new(BigInt), IsBigInt),
+		def.AddNumber(swaggerNumber, "bigfloat", new(BigFloat), IsBigFloat),
+	} {
+		if err != nil {
+			panic(err) // a defect of this package
+		}
+	}
 
 	JSONSchema2020Registry = NewSeededFormats(def.data, JSONSchema2020Normalizer)
 

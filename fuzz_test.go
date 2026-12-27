@@ -86,9 +86,9 @@ func fuzzBuckets() map[string][]string {
 	return map[string][]string{
 		"uuids":    {"uuid", "uuid3", "uuid4", "uuid5", "uuid7"},
 		"network":  {"uri", "email", "hostname", "ipv4", "ipv6", "cidr", "mac"},
-		"numeric":  {"isbn", "isbn10", "isbn13", "creditcard", "ssn"},
+		"numeric":  {"isbn", "isbn10", "isbn13", "creditcard", "ssn", "bigint", "bigfloat"},
 		"temporal": {"date", "datetime", "durationiso8601", "durationhuman"},
-		"misc":     {"bsonobjectid", "hexcolor", "rgbcolor", "password", "byte", "ulid", "currency", "country", "binary"},
+		"misc":     {"bsonobjectid", "objectid", "ObjectId", "hexcolor", "rgbcolor", "password", "byte", "ulid", "currency", "country", "binary"},
 	}
 }
 
@@ -236,6 +236,26 @@ var fuzzCommonSeeds = []string{
 //
 //nolint:gochecknoglobals // shared, read-only seed corpus for the fuzz targets
 var fuzzFormatCorpus = map[string][]string{
+	"bigint": {
+		"0",
+		"-123456789012345678901234567890",
+		"1.0",
+		"1e3",
+		"01",
+	},
+	"bigfloat": {
+		"0.12345678901234567890123456789",
+		"-1.5e+3",
+		"1e-300000",
+		"1e9999999999",
+		".5",
+	},
+	"objectid": {
+		"507f1f77bcf86cd799439011",
+	},
+	"ObjectId": {
+		"507f1f77bcf86cd799439011",
+	},
 	"bsonobjectid": {
 		"507f1f77bcf86cd799439011",
 		"507F1F77BCF86CD799439011",
