@@ -65,7 +65,7 @@ It also provides convenient extensions to go-openapi users.
   - date (e.g. "1970-01-01")
   - password
 - [x] go-openapi custom format extensions
-  - bsonobjectid (BSON objectID)
+  - bsonobjectid (BSON objectID) (aka "objectid", "ObjectId")
   - creditcard
   - duration (e.g. "3 weeks", "1ms") (aka "duration-human")
   - hexcolor (e.g. "#FFFFFF")

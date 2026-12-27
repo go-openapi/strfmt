@@ -98,6 +98,8 @@ func TestGoFormatDefaults(t *testing.T) {
 		"date-time":        opaque("DateTime", "DateTime{}"),
 		"datetime":         opaque("DateTime", "DateTime{}"),
 		"bsonobjectid":     opaque("ObjectId", "ObjectId{}"),
+		"objectid":         opaque("ObjectId", "ObjectId{}"),
+		"ObjectId":         opaque("ObjectId", "ObjectId{}"),
 		"ulid":             opaque("ULID", "ULID{}"),
 		"currency":         opaque("Currency", "Currency{}"),
 		"country":          opaque("Country", "Country{}"),
@@ -179,6 +181,7 @@ func TestSchemaInfo(t *testing.T) {
 		{reflect.TypeFor[UUID](), "uuid"},
 		{reflect.TypeFor[Duration](), "duration"},
 		{reflect.TypeFor[DurationISO8601](), "duration-iso8601"},
+		{reflect.TypeFor[ObjectId](), "bsonobjectid"}, // not one of its aliases
 	} {
 		t.Run(tc.goType.String(), func(t *testing.T) {
 			swaggerType, format, ok := registry.SchemaInfo(tc.goType)

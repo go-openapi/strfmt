@@ -88,7 +88,7 @@ func fuzzBuckets() map[string][]string {
 		"network":  {"uri", "email", "hostname", "ipv4", "ipv6", "cidr", "mac"},
 		"numeric":  {"isbn", "isbn10", "isbn13", "creditcard", "ssn"},
 		"temporal": {"date", "datetime", "durationiso8601", "durationhuman"},
-		"misc":     {"bsonobjectid", "hexcolor", "rgbcolor", "password", "byte", "ulid", "currency", "country", "binary"},
+		"misc":     {"bsonobjectid", "objectid", "ObjectId", "hexcolor", "rgbcolor", "password", "byte", "ulid", "currency", "country", "binary"},
 	}
 }
 
@@ -236,6 +236,12 @@ var fuzzCommonSeeds = []string{
 //
 //nolint:gochecknoglobals // shared, read-only seed corpus for the fuzz targets
 var fuzzFormatCorpus = map[string][]string{
+	"objectid": {
+		"507f1f77bcf86cd799439011",
+	},
+	"ObjectId": {
+		"507f1f77bcf86cd799439011",
+	},
 	"bsonobjectid": {
 		"507f1f77bcf86cd799439011",
 		"507F1F77BCF86CD799439011",

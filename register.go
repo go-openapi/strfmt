@@ -37,7 +37,7 @@ func init() { //nolint:gochecknoinits // registers all default string formats in
 	//   - ulid
 	//   - date, date-time
 	//   - duration, duration-human, duration-iso8601
-	//   - objectid
+	//   - bsonobjectid, with the aliases objectid and ObjectId
 	//   - currency, country
 	//   - binary
 	def := &defaultFormats{normalizeName: DefaultNameNormalizer}
@@ -70,6 +70,8 @@ func init() { //nolint:gochecknoinits // registers all default string formats in
 	def.Add("duration-human", new(Duration(0)), IsDuration)
 	def.Add("duration-iso8601", new(DurationISO8601(0)), IsDurationISO8601)
 	def.Add("bsonobjectid", new(ObjectId), IsBSONObjectID)
+	def.Add("objectid", new(ObjectId), IsBSONObjectID)
+	def.Add("ObjectId", new(ObjectId), IsBSONObjectID) // names are case-sensitive
 	def.Add("ulid", new(ULID{}), IsULID)
 	def.Add("currency", new(Currency{}), IsCurrency)
 	def.Add("country", new(Country{}), IsCountry)
