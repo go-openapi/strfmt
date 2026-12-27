@@ -39,6 +39,9 @@ type GoFormat struct {
 	// Ordered selects how generated code compares two values, to check minimum and maximum.
 	Ordered Ordering
 
+	// MultipleOf selects how generated code checks multipleOf.
+	MultipleOf Divisibility
+
 	// Registered is true when the format is known to a [Registry] at runtime.
 	//
 	// When false, generated code must not call Parse or Validates for this format.
@@ -90,6 +93,26 @@ const (
 	OrderedCmpPointer
 )
 
+// Divisibility selects how generated code checks that a value a is a multiple of b.
+//
+// It is always [MultipleOfNone] for a string format, whatever the Go type:
+// JSON schema applies multipleOf to numbers only.
+type Divisibility uint8
+
+const (
+	// MultipleOfNone means that there is no way to check it.
+	MultipleOfNone Divisibility = iota
+
+	// MultipleOfNative uses the native operators of a number.
+	MultipleOfNative
+
+	// MultipleOfMethod calls a.IsMultipleOf(b).
+	MultipleOfMethod
+
+	// MultipleOfMethodPointer calls a.IsMultipleOf(&b).
+	MultipleOfMethodPointer
+)
+
 // goTypeOverride holds the facts that reflection gets wrong for a Go type. Empty fields are ignored.
 type goTypeOverride struct {
 	goType string
@@ -133,6 +156,7 @@ func describe(swaggerType, format string, t reflect.Type) (GoFormat, bool) {
 		Underlying:  underlyingOf(t),
 		Zero:        zero,
 		Ordered:     orderingOf(swaggerType, t),
+		MultipleOf:  divisibilityOf(swaggerType, t),
 		Registered:  true,
 	}, true
 }
@@ -159,16 +183,11 @@ func orderingOf(swaggerType string, t reflect.Type) Ordering {
 		return OrderedNone
 	}
 
-	const receiverAndArg = 2
-	ptr := reflect.PointerTo(t)
-	m, ok := ptr.MethodByName("Cmp")
-	if ok && m.Type.NumIn() == receiverAndArg && m.Type.NumOut() == 1 && m.Type.Out(0).Kind() == reflect.Int {
-		switch m.Type.In(1) {
-		case t:
-			return OrderedCmp
-		case ptr:
-			return OrderedCmpPointer
-		}
+	switch methodArg(t, "Cmp", reflect.Int) {
+	case t:
+		return OrderedCmp
+	case reflect.PointerTo(t):
+		return OrderedCmpPointer
 	}
 
 	switch underlyingOf(t) {
@@ -177,6 +196,39 @@ func orderingOf(swaggerType string, t reflect.Type) Ordering {
 	default:
 		return OrderedNone
 	}
+}
+
+// divisibilityOf prefers an IsMultipleOf method to the native operators.
+func divisibilityOf(swaggerType string, t reflect.Type) Divisibility {
+	if swaggerType != swaggerNumber && swaggerType != swaggerInteger {
+		return MultipleOfNone
+	}
+
+	switch methodArg(t, "IsMultipleOf", reflect.Bool) {
+	case t:
+		return MultipleOfMethod
+	case reflect.PointerTo(t):
+		return MultipleOfMethodPointer
+	}
+
+	switch underlyingOf(t) {
+	case UnderlyingInteger, UnderlyingFloat:
+		return MultipleOfNative
+	default:
+		return MultipleOfNone
+	}
+}
+
+// methodArg returns the type of the only argument of a method of t or *t, or nil if there is no such method
+// with a single result of this kind.
+func methodArg(t reflect.Type, name string, result reflect.Kind) reflect.Type {
+	const receiverAndArg = 2
+	m, ok := reflect.PointerTo(t).MethodByName(name)
+	if !ok || m.Type.NumIn() != receiverAndArg || m.Type.NumOut() != 1 || m.Type.Out(0).Kind() != result {
+		return nil
+	}
+
+	return m.Type.In(1)
 }
 
 func zeroOf(t reflect.Type, name string) string {

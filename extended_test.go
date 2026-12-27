@@ -225,6 +225,28 @@ func TestSchemaInfoRoundTrip(t *testing.T) {
 	}
 }
 
+// Factor has an IsMultipleOf method that takes a pointer.
+type Factor struct{ Decimal }
+
+func (f *Factor) IsMultipleOf(*Factor) bool { return true }
+
+func TestDivisibility(t *testing.T) {
+	for _, tc := range []struct {
+		goType reflect.Type
+		want   Divisibility
+	}{
+		{reflect.TypeFor[BigInt](), MultipleOfMethod},
+		{reflect.TypeFor[BigFloat](), MultipleOfMethod},
+		{reflect.TypeFor[Factor](), MultipleOfMethodPointer},
+		{reflect.TypeFor[IntDuration](), MultipleOfNative},
+		{reflect.TypeFor[Decimal](), MultipleOfNone},
+		{reflect.TypeFor[big.Int](), MultipleOfNone},
+	} {
+		assert.EqualTf(t, tc.want, divisibilityOf(swaggerNumber, tc.goType), "%v", tc.goType)
+		assert.EqualT(t, MultipleOfNone, divisibilityOf(swaggerString, tc.goType))
+	}
+}
+
 func TestAddNumber(t *testing.T) {
 	registry := newExtended(t)
 	require.NoError(t, registry.AddNumber(swaggerInteger, "int-duration", new(IntDuration), anyNumber))
@@ -235,7 +257,7 @@ func TestAddNumber(t *testing.T) {
 		for _, want := range []GoFormat{
 			{
 				Format: "int-duration", SwaggerType: swaggerInteger, GoType: "IntDuration", PkgPath: strfmtPkg, PkgName: "strfmt",
-				Underlying: UnderlyingInteger, Zero: "IntDuration(0)", Ordered: OrderedNative, Registered: true,
+				Underlying: UnderlyingInteger, Zero: "IntDuration(0)", Ordered: OrderedNative, MultipleOf: MultipleOfNative, Registered: true,
 			},
 			{
 				Format: "decimal", SwaggerType: swaggerNumber, GoType: "Decimal", PkgPath: strfmtPkg, PkgName: "strfmt",

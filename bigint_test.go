@@ -223,13 +223,13 @@ func TestBigNumbers_Registry(t *testing.T) {
 			require.TrueT(t, ok)
 			assert.Equal(t, GoFormat{
 				Format: "bigint", SwaggerType: swaggerInteger, GoType: "BigInt", PkgPath: strfmtPkg, PkgName: "strfmt",
-				Underlying: UnderlyingOther, Zero: "BigInt{}", Ordered: OrderedCmp, Registered: true,
+				Underlying: UnderlyingOther, Zero: "BigInt{}", Ordered: OrderedCmp, MultipleOf: MultipleOfMethod, Registered: true,
 			}, got)
 			got, ok = extended.GoFormat(swaggerNumber, "bigfloat")
 			require.TrueT(t, ok)
 			assert.Equal(t, GoFormat{
 				Format: "bigfloat", SwaggerType: swaggerNumber, GoType: "BigFloat", PkgPath: strfmtPkg, PkgName: "strfmt",
-				Underlying: UnderlyingOther, Zero: "BigFloat{}", Ordered: OrderedCmp, Registered: true,
+				Underlying: UnderlyingOther, Zero: "BigFloat{}", Ordered: OrderedCmp, MultipleOf: MultipleOfMethod, Registered: true,
 			}, got)
 		})
 	}

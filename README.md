@@ -98,6 +98,11 @@ To register another number format, call `AddNumber` on an `ExtendedRegistry`:
 err := strfmt.Default.(strfmt.ExtendedRegistry).AddNumber("number", "decimal", new(MyDecimal), isDecimal)
 ```
 
+Two methods are optional. go-swagger calls them to check a value, without a conversion to `float64`:
+
+- `Cmp(MyDecimal) int`, for `minimum`, `maximum`, `enum` and `uniqueItems`
+- `IsMultipleOf(factor MyDecimal) bool`, for `multipleOf`
+
 ## Durations
 
 We have 2 very different definitions of the "duration" format: the "human-readable" duration that used to be just "duration",
