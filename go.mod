@@ -3,7 +3,7 @@ module github.com/go-openapi/strfmt
 go 1.26.0
 
 require (
-	github.com/go-openapi/errors v0.22.9
+	github.com/go-openapi/errors v0.23.0
 	github.com/go-openapi/testify/v2 v2.9.1
 	github.com/go-viper/mapstructure/v2 v2.6.0
 	github.com/google/uuid v1.6.0
