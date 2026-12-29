@@ -137,6 +137,9 @@ func invalidHostnames() []string {
 		"1.0x1000000",            // out of range IP v4: last part exceeds three bytes
 		"192.0xffA80001",         // out of range IP v4
 		"0x0a.2.0x0000000000f.3", // number part is too long
+		"040000000000",           // out of range IP v4: one past the largest octal value
+		"0037777777777",          // number part is too long
+		"1.037777777777",         // out of range IP v4: last part exceeds three bytes
 		"foo.2.3.4",              // expected an IP v4
 		"foo.09",                 // expected an IP v4
 		"foo.0x04",               // expected an IP v4
@@ -211,6 +214,8 @@ func validHostnames() []string {
 		"1.2.0xffff",         // last part spans the final two bytes
 		"1.0xffffff",         // last part spans the final three bytes
 		"0300.0250.0340.001", // octal IP v4
+		"037777777777",       // largest octal IP v4, as a single part
+		"0xffffffff",         // largest hex IP v4, as a single part
 		"1.2.3.00",           // leading 0, valid octal value
 	}
 }

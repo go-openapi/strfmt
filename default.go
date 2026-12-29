@@ -240,7 +240,7 @@ func isValidIPv4(parts []string) bool {
 	// (alternate notation for octal digits).
 	const (
 		maxPartsInIPv4  = 4
-		maxDigitsInPart = 11 // max size of a 4-bytes hex or octal digit
+		maxDigitsInPart = 12 // the largest 4-byte value is "037777777777" in octal, "0xffffffff" in hex
 	)
 
 	if len(parts) == 0 || len(parts) > maxPartsInIPv4 {
