@@ -372,9 +372,35 @@ func IsUUID7(str string) bool {
 }
 
 // IsEmail validates an email address.
+//
+// Only a bare addr-spec is valid: mailbox forms with a display name
+// ("Bob <bob@example.com>"), angle brackets or comments, which
+// [mail.ParseAddress] otherwise accepts, are rejected.
 func IsEmail(str string) bool {
 	addr, e := mail.ParseAddress(str)
-	return e == nil && addr.Address != ""
+	if e != nil || addr.Name != "" || str != strings.TrimSpace(str) {
+		return false
+	}
+
+	// Reject angle brackets and comments outside a quoted local part:
+	// ParseAddress accepts them, but they are not part of an addr-spec.
+	inQuotes := false
+	for i := 0; i < len(str); i++ {
+		switch str[i] {
+		case '\\':
+			if inQuotes {
+				i++
+			}
+		case '"':
+			inQuotes = !inQuotes
+		case '<', '>', '(', ')':
+			if !inQuotes {
+				return false
+			}
+		}
+	}
+
+	return addr.Address != ""
 }
 
 // base64Encoding is the canonical alphabet for the [Base64] format.

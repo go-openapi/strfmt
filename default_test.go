@@ -58,7 +58,13 @@ func TestFormatEmail(t *testing.T) {
 	email := Email("somebody@somewhere.com")
 	str := string("somebodyelse@somewhere.com")
 
-	testStringFormat(t, &email, "email", str, validEmails(), []string{"somebody@somewhere@com"})
+	testStringFormat(t, &email, "email", str, validEmails(), []string{
+		"somebody@somewhere@com",
+		// mailbox forms are not a bare addr-spec
+		"Bob <somebody@somewhere.com>",
+		"<somebody@somewhere.com>",
+		"somebody@somewhere.com (Bob)",
+	})
 }
 
 func invalidHostnames() []string {
