@@ -64,6 +64,58 @@ func newExtended(t *testing.T) ExtendedRegistry { //nolint:ireturn // tests the 
 	return registry
 }
 
+func TestCloneRegistry(t *testing.T) {
+	t.Run("the copy and the original are independent", func(t *testing.T) {
+		original := newExtended(t)
+		clone, ok := CloneRegistry(original)
+		require.TrueT(t, ok)
+
+		clone.Add("only-clone", new(Email), IsEmail)
+		clone.Add("email", new(Hostname), IsHostname)
+		require.TrueT(t, clone.DelByName("uuid"))
+		assert.FalseT(t, original.ContainsName("only-clone"))
+		assert.TrueT(t, original.ContainsName("uuid"))
+		goType, _ := original.GetType("email")
+		assert.EqualT(t, reflect.TypeFor[Email](), goType)
+
+		original.Add("only-original", new(Email), IsEmail)
+		assert.FalseT(t, clone.ContainsName("only-original"))
+	})
+
+	t.Run("the copy keeps the formats of the original", func(t *testing.T) {
+		original := newExtended(t)
+		original.Add("sku", new(Email), IsEmail)
+		require.NoError(t, original.AddNumber(swaggerNumber, "decimal", new(Decimal), anyNumber))
+		clone, ok := CloneRegistry(original)
+		require.TrueT(t, ok)
+
+		assert.TrueT(t, clone.Validates("sku", "a@example.com"))
+		assert.FalseT(t, clone.Validates("sku", "nope"))
+		_, ok = clone.GoFormat(swaggerNumber, "decimal")
+		assert.TrueT(t, ok)
+	})
+
+	t.Run("the copy normalizes names like the original", func(t *testing.T) {
+		clone, ok := CloneRegistry(JSONSchema2020Registry)
+		require.TrueT(t, ok)
+		assert.TrueT(t, clone.Validates("duration", "P2W"))
+		assert.FalseT(t, clone.Validates("duration", "2 weeks"))
+
+		clone, ok = CloneRegistry(Default)
+		require.TrueT(t, ok)
+		assert.TrueT(t, clone.Validates("duration", "2 weeks"))
+		assert.FalseT(t, clone.Validates("duration", "P2W"))
+	})
+
+	t.Run("another implementation has no copy", func(t *testing.T) {
+		for _, registry := range []Registry{nil, (*defaultFormats)(nil), struct{ Registry }{Default}} {
+			clone, ok := CloneRegistry(registry)
+			assert.FalseT(t, ok)
+			assert.Nil(t, clone)
+		}
+	})
+}
+
 func TestGoFormatDefaults(t *testing.T) {
 	text := func(goType string) GoFormat {
 		return GoFormat{GoType: goType, Underlying: UnderlyingString, Zero: goType + `("")`}
