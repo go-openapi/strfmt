@@ -115,7 +115,7 @@ func (f *defaultFormats) GoFormat(swaggerType, format string) (GoFormat, bool) {
 		return GoFormat{}, false
 	}
 
-	return describe(known.SwaggerType, format, known.Type)
+	return describe(known.SwaggerType, format, known.Type, known.Validator)
 }
 
 func (f *defaultFormats) lookup(swaggerType, format string) (knownFormat, bool) {

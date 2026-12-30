@@ -5,6 +5,7 @@ package strfmt
 
 import (
 	"encoding/json"
+	"go/token"
 	"math/big"
 	"reflect"
 	"strconv"
@@ -108,6 +109,16 @@ func TestGoFormatDefaults(t *testing.T) {
 		"duration-iso8601": {GoType: "DurationISO8601", Underlying: UnderlyingInteger, Zero: "DurationISO8601(0)"},
 	}
 
+	// the validators of the other formats are not exported
+	validators := map[string]string{
+		"email": "IsEmail", "hostname": "IsHostname",
+		"uuid": "IsUUID", "uuid3": "IsUUID3", "uuid4": "IsUUID4", "uuid5": "IsUUID5", "uuid7": "IsUUID7", "ulid": "IsULID",
+		"date": "IsDate", "date-time": "IsDateTime", "datetime": "IsDateTime",
+		"duration": "IsDuration", "duration-human": "IsDuration", "duration-iso8601": "IsDurationISO8601",
+		"bsonobjectid": "IsBSONObjectID", "objectid": "IsBSONObjectID", "ObjectId": "IsBSONObjectID",
+		"currency": "IsCurrency", "country": "IsCountry",
+	}
+
 	registry := newExtended(t)
 	normalized := make(map[string]struct{}, len(expected))
 	for format, want := range expected {
@@ -120,6 +131,9 @@ func TestGoFormatDefaults(t *testing.T) {
 			want.PkgName = "strfmt"
 			want.Ordered = OrderedNone
 			want.Registered = true
+			if validator, ok := validators[format]; ok {
+				want.Validator, want.ValidatorPkgPath = validator, strfmtPkg
+			}
 
 			got, ok := registry.GoFormat(swaggerString, format)
 			require.TrueT(t, ok)
@@ -146,6 +160,58 @@ func TestGoFormatDefaults(t *testing.T) {
 		}
 		assert.MapContainsT(t, normalized, known.Name, "this test does not cover format %q", known.OrigName)
 	}
+}
+
+// Checker has methods that validate a format.
+type Checker struct{}
+
+func (Checker) Check(string) bool         { return true }
+func (*Checker) CheckPointer(string) bool { return true }
+
+func CheckAny[T any](string) bool { return true }
+
+//nolint:gochecknoglobals // the test needs variables of a package
+var (
+	SameAsIsEmail = IsEmail
+	CheckLiteral  = func(string) bool { return true }
+)
+
+func TestGoFormatValidator(t *testing.T) {
+	for name, tc := range map[string]struct {
+		validator Validator
+		want      string
+		wantPkg   string
+	}{
+		"exported function":              {IsEmail, "IsEmail", strfmtPkg},
+		"function of another package":    {token.IsExported, "IsExported", "go/token"},
+		"variable that holds a function": {SameAsIsEmail, "IsEmail", strfmtPkg},
+		"variable with a literal":        {CheckLiteral, "", ""},
+		"unexported function":            {isIPv4, "", ""},
+		"closure":                        {func(text string) bool { return !IsEmail(text) }, "", ""},
+		"method":                         {Checker{}.Check, "", ""},
+		"method of a pointer":            {new(Checker).CheckPointer, "", ""},
+		"generic function":               {CheckAny[int], "", ""},
+		"nil":                            {nil, "", ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			registry := newExtended(t)
+			registry.Add("checked", new(Email), tc.validator)
+
+			got, ok := registry.GoFormat(swaggerString, "checked")
+			require.TrueT(t, ok)
+			assert.EqualT(t, tc.want, got.Validator)
+			assert.EqualT(t, tc.wantPkg, got.ValidatorPkgPath)
+		})
+	}
+
+	t.Run("a new registration replaces the validator", func(t *testing.T) {
+		registry := newExtended(t)
+		registry.Add("email", new(Email), IsHostname)
+
+		got, ok := registry.GoFormat(swaggerString, "email")
+		require.TrueT(t, ok)
+		assert.EqualT(t, "IsHostname", got.Validator)
+	})
 }
 
 func TestGoFormatUnknown(t *testing.T) {
