@@ -4,7 +4,10 @@
 package strfmt
 
 import (
+	"net/url"
+	"path"
 	"reflect"
+	"runtime"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -41,6 +44,17 @@ type GoFormat struct {
 
 	// MultipleOf selects how generated code checks multipleOf.
 	MultipleOf Divisibility
+
+	// Validator is the name of the function that validates the format, without its package.
+	//
+	// It is empty if generated code can't call the validator by name: only an exported function of a package has such a name.
+	// A closure, a method, a generic function or an unexported function does not.
+	Validator string
+
+	// ValidatorPkgPath is the import path of the package that declares Validator. It may differ from PkgPath.
+	//
+	// It is the path of a main package if the validator is declared there: other code can't import it.
+	ValidatorPkgPath string
 
 	// Registered is true when the format is known to a [Registry] at runtime.
 	//
@@ -126,10 +140,10 @@ var goTypeOverrides = map[reflect.Type]goTypeOverride{ //nolint:gochecknoglobals
 	reflect.TypeFor[RGBColor]():        {zero: `RGBColor("rgb(0,0,0)")`},
 }
 
-// describe builds a [GoFormat] from a Go type.
+// describe builds a [GoFormat] from a Go type and its validator.
 //
 // It returns false when another package can't refer to the type by name: unexported or generic type.
-func describe(swaggerType, format string, t reflect.Type) (GoFormat, bool) {
+func describe(swaggerType, format string, t reflect.Type, validator Validator) (GoFormat, bool) {
 	override := goTypeOverrides[t]
 
 	name := override.goType
@@ -146,6 +160,7 @@ func describe(swaggerType, format string, t reflect.Type) (GoFormat, bool) {
 	}
 
 	pkgName, _, _ := strings.Cut(t.String(), ".")
+	validatorPkgPath, validatorName := functionName(validator)
 
 	return GoFormat{
 		Format:      format,
@@ -158,7 +173,35 @@ func describe(swaggerType, format string, t reflect.Type) (GoFormat, bool) {
 		Ordered:     orderingOf(swaggerType, t),
 		MultipleOf:  divisibilityOf(swaggerType, t),
 		Registered:  true,
+
+		Validator:        validatorName,
+		ValidatorPkgPath: validatorPkgPath,
 	}, true
+}
+
+// functionName returns the import path and the name of an exported function, or empty strings for any other function.
+//
+// The runtime names a function "example.com/shop.IsSKU", a closure "example.com/shop.Register.func1",
+// a method value "example.com/shop.T.Check-fm" and a generic function "example.com/shop.Check[...]".
+func functionName(validator Validator) (pkgPath, name string) {
+	fn := runtime.FuncForPC(reflect.ValueOf(validator).Pointer())
+	if fn == nil {
+		return "", "" // the validator is nil
+	}
+
+	dir, last := path.Split(fn.Name())
+	pkg, name, _ := strings.Cut(last, ".")
+	if first, _ := utf8.DecodeRuneInString(name); !unicode.IsUpper(first) || strings.ContainsAny(name, ".[-") {
+		return "", ""
+	}
+
+	// The linker escapes the dots of the last element: "gopkg.in/yaml%2ev3".
+	pkgPath, err := url.PathUnescape(dir + pkg)
+	if err != nil {
+		return "", ""
+	}
+
+	return pkgPath, name
 }
 
 func underlyingOf(t reflect.Type) Underlying {

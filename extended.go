@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 
 	"github.com/go-openapi/errors"
@@ -19,6 +20,27 @@ const (
 )
 
 var _ ExtendedRegistry = (*defaultFormats)(nil)
+
+// CloneRegistry returns a copy of a registry, e.g. of [Default] or [JSONSchema2020Registry].
+//
+// Formats added to the copy, replaced or deleted there do not change the original, and vice versa.
+// The copy normalizes names like the original, unlike [NewFormats], which always uses [DefaultNameNormalizer].
+//
+// It returns false if this package did not build the registry.
+func CloneRegistry(registry Registry) (ExtendedRegistry, bool) { //nolint:ireturn // the registries are interfaces by design
+	original, ok := registry.(*defaultFormats)
+	if !ok || original == nil {
+		return nil, false
+	}
+
+	original.Lock()
+	defer original.Unlock()
+
+	return &defaultFormats{
+		data:          slices.Clone(original.data),
+		normalizeName: original.normalizeName,
+	}, true
+}
 
 // AddNumber adds or replaces a format that applies to a "number" or to an "integer".
 func (f *defaultFormats) AddNumber(swaggerType, name string, format NumberFormat, validator Validator) error {
@@ -115,7 +137,7 @@ func (f *defaultFormats) GoFormat(swaggerType, format string) (GoFormat, bool) {
 		return GoFormat{}, false
 	}
 
-	return describe(known.SwaggerType, format, known.Type)
+	return describe(known.SwaggerType, format, known.Type, known.Validator)
 }
 
 func (f *defaultFormats) lookup(swaggerType, format string) (knownFormat, bool) {

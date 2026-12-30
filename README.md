@@ -103,6 +103,24 @@ Two methods are optional. go-swagger calls them to check a value, without a conv
 - `Cmp(MyDecimal) int`, for `minimum`, `maximum`, `enum` and `uniqueItems`
 - `IsMultipleOf(factor MyDecimal) bool`, for `multipleOf`
 
+To leave the `Default` registry unchanged, add your formats to a copy:
+
+```go
+registry, ok := strfmt.CloneRegistry(strfmt.Default)
+```
+
+### Formats in generated code
+
+go-swagger registers your formats in the code that it generates, with the same validators. It finds a validator by its name, so
+declare it as an exported function of a package that generated code can import:
+
+```go
+registry.Add("sku", new(shop.SKU), shop.IsSKU)
+```
+
+`GoFormat` returns this name in `Validator` and `ValidatorPkgPath`. Both are empty for a closure, a method, a generic function or an
+unexported function: the registry calls such a validator, but generated code can't.
+
 ## Durations
 
 We have 2 very different definitions of the "duration" format: the "human-readable" duration that used to be just "duration",
