@@ -231,14 +231,14 @@ func TestFormatHostname(t *testing.T) {
 func TestFormatIPv4(t *testing.T) {
 	ipv4 := IPv4("192.168.254.1")
 	str := string("192.168.254.2")
-	testStringFormat(t, &ipv4, "ipv4", str, []string{}, []string{"198.168.254.2.2"})
+	testStringFormat(t, &ipv4, "ipv4", str, []string{}, []string{"198.168.254.2.2", "::ffff:192.168.254.1"})
 }
 
 func TestFormatIPv6(t *testing.T) {
 	ipv6 := IPv6("::1")
 	str := string("::2")
 	// Proposal for enhancement: test ipv6 zones
-	testStringFormat(t, &ipv6, "ipv6", str, []string{}, []string{"127.0.0.1"})
+	testStringFormat(t, &ipv6, "ipv6", str, []string{"::ffff:192.168.254.1"}, []string{"127.0.0.1"})
 }
 
 func TestFormatCIDR(t *testing.T) {
