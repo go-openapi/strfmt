@@ -21,19 +21,16 @@ var UnixZero = time.Unix(0, 0).UTC() //nolint:gochecknoglobals // package-level 
 //
 // JSON datetime format consist of a date and a time separated by a "T", e.g. 2012-04-23T18:25:43.511Z.
 func IsDateTime(str string) bool {
-	const (
-		minDateTimeLength = 4
-		minParts          = 2
-	)
+	const minDateTimeLength = 4
 	if len(str) < minDateTimeLength {
 		return false
 	}
-	s := strings.Split(strings.ToLower(str), "t")
-	if len(s) < minParts || !IsDate(s[0]) {
+	datePart, timePart, found := strings.Cut(strings.ToLower(str), "t")
+	if !found || !IsDate(datePart) {
 		return false
 	}
 
-	matches := rxDateTime.FindAllStringSubmatch(s[1], -1)
+	matches := rxDateTime.FindAllStringSubmatch(timePart, -1)
 	if len(matches) == 0 || len(matches[0]) == 0 {
 		return false
 	}
@@ -62,7 +59,7 @@ const (
 	// ISO8601TimeUniversalSortableDateTimePatternShortForm is the short form of [ISO8601TimeUniversalSortableDateTimePattern].
 	ISO8601TimeUniversalSortableDateTimePatternShortForm = "2006-01-02"
 	// DateTimePattern pattern to match for the date-time format from http://tools.ietf.org/html/rfc3339#section-5.6
-	DateTimePattern = `^([0-9]{2}):([0-9]{2}):([0-9]{2})(.[0-9]+)?(z|([+-][0-9]{2}:[0-9]{2}))$`
+	DateTimePattern = `^([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]+)?(z|([+-][0-9]{2}:[0-9]{2}))$`
 )
 
 //nolint:gochecknoglobals // package-level configuration for datetime parsing and marshaling
