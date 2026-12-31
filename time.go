@@ -35,8 +35,21 @@ func IsDateTime(str string) bool {
 		return false
 	}
 	m := matches[0]
-	res := m[1] <= "23" && m[2] <= "59" && m[3] <= "59"
+	const offsetGroup = 6 // position of the time zone offset in DateTimePattern
+	res := m[1] <= "23" && m[2] <= "59" && m[3] <= "59" && isTimeOffset(m[offsetGroup])
 	return res
+}
+
+// isTimeOffset returns true if the offset of a time zone, e.g. "+01:00", is not greater than 23:59 (RFC 3339, section 5.6).
+//
+// The offset is empty when the time zone is "Z".
+func isTimeOffset(offset string) bool {
+	if offset == "" {
+		return true
+	}
+	hours, minutes, _ := strings.Cut(offset[1:], ":")
+
+	return hours <= "23" && minutes <= "59"
 }
 
 const (

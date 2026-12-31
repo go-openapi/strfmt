@@ -149,6 +149,14 @@ func TestDateTime_IsDateTime_errorCases(t *testing.T) {
 
 	v = IsDateTime("2020-01-01T12:00:00ZT")
 	assert.FalseT(t, v)
+
+	// the offset of the time zone goes from 00:00 to 23:59
+	for _, offset := range []string{"+99:99", "+24:00", "-24:00", "+23:60", "-00:60"} {
+		assert.FalseTf(t, IsDateTime("2020-01-01T12:00:00"+offset), "offset %s", offset)
+	}
+	for _, offset := range []string{"+00:00", "-00:00", "+23:59", "-23:59", "+05:30", "+14:00"} {
+		assert.TrueTf(t, IsDateTime("2020-01-01T12:00:00"+offset), "offset %s", offset)
+	}
 }
 
 func TestDateTime_UnmarshalText_errorCases(t *testing.T) {
