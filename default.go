@@ -1918,8 +1918,8 @@ func isRequestURI(rawurl string) bool {
 
 // isIPv4 checks if the string is an IP version 4.
 func isIPv4(str string) bool {
-	ip := net.ParseIP(str)
-	return ip != nil && strings.Contains(str, ".")
+	addr, err := netip.ParseAddr(str)
+	return err == nil && addr.Is4()
 }
 
 // isIPv6 checks if the string is an IP version 6.
