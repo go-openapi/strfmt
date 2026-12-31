@@ -135,6 +135,20 @@ func TestDateTime_IsDateTime_errorCases(t *testing.T) {
 
 	v = IsDateTime("1972-12-31T23:59:60.000Z")
 	assert.FalseT(t, v)
+
+	// the fraction of a second must start with a dot
+	v = IsDateTime("2020-01-01T12:00:00x5Z")
+	assert.FalseT(t, v)
+
+	v = IsDateTime("2020-01-01T12:00:0005Z")
+	assert.FalseT(t, v)
+
+	// no text is allowed after the time zone
+	v = IsDateTime("2020-01-01T12:00:00Ztgarbage")
+	assert.FalseT(t, v)
+
+	v = IsDateTime("2020-01-01T12:00:00ZT")
+	assert.FalseT(t, v)
 }
 
 func TestDateTime_UnmarshalText_errorCases(t *testing.T) {
