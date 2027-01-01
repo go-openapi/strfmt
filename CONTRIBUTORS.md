@@ -4,12 +4,12 @@
 
 | Total Contributors | Total Contributions |
 | --- | --- |
-| 42  | 257  |
+| 44  | 278  |
 
 | Username | All Time Contribution Count | All Commits |
 | --- | --- | --- |
+| @fredbi | 106 | <https://github.com/go-openapi/strfmt/commits?author=fredbi> |
 | @casualjim | 88 | <https://github.com/go-openapi/strfmt/commits?author=casualjim> |
-| @fredbi | 87 | <https://github.com/go-openapi/strfmt/commits?author=fredbi> |
 | @youyuanwu | 13 | <https://github.com/go-openapi/strfmt/commits?author=youyuanwu> |
 | @jlambatl | 9 | <https://github.com/go-openapi/strfmt/commits?author=jlambatl> |
 | @GlenDC | 5 | <https://github.com/go-openapi/strfmt/commits?author=GlenDC> |
@@ -33,6 +33,7 @@
 | @tklauser | 1 | <https://github.com/go-openapi/strfmt/commits?author=tklauser> |
 | @tzneal | 1 | <https://github.com/go-openapi/strfmt/commits?author=tzneal> |
 | @tylerb | 1 | <https://github.com/go-openapi/strfmt/commits?author=tylerb> |
+| @baimocn | 1 | <https://github.com/go-openapi/strfmt/commits?author=baimocn> |
 | @ccoVeille | 1 | <https://github.com/go-openapi/strfmt/commits?author=ccoVeille> |
 | @jwalter1-quest | 1 | <https://github.com/go-openapi/strfmt/commits?author=jwalter1-quest> |
 | @kenjones-cisco | 1 | <https://github.com/go-openapi/strfmt/commits?author=kenjones-cisco> |
@@ -44,6 +45,7 @@
 | @jerome-laforge | 1 | <https://github.com/go-openapi/strfmt/commits?author=jerome-laforge> |
 | @justincormack | 1 | <https://github.com/go-openapi/strfmt/commits?author=justincormack> |
 | @elipavlov | 1 | <https://github.com/go-openapi/strfmt/commits?author=elipavlov> |
+| @hussain301 | 1 | <https://github.com/go-openapi/strfmt/commits?author=hussain301> |
 | @gbjk | 1 | <https://github.com/go-openapi/strfmt/commits?author=gbjk> |
 | @enesanbar | 1 | <https://github.com/go-openapi/strfmt/commits?author=enesanbar> |
 | @CodeLingoBot | 1 | <https://github.com/go-openapi/strfmt/commits?author=CodeLingoBot> |
